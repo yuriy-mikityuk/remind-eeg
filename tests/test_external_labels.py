@@ -430,6 +430,35 @@ class HarnessRunTest(unittest.TestCase):
         self.assertEqual(metrics["personal_model"], {"status": "not fitted"})
         self.assertFalse((out / "fit.json").exists())
 
+    def test_the_log_names_the_pair_the_report_scores(self):
+        fit = json.loads((self.out / "fit.json").read_text(encoding="utf-8"))["gate_thresholds"]["boas_v1"]
+        fitted = f"enter {fit['enter']:g} exit {fit['exit']:g}"
+        sha = self.result["splits_sha256"]
+        out = self.tmp / "log"
+        config = replace(self.config, output_dir=out, splits_path=self.out / "splits.json", make_splits=False,
+                         references=())
+
+        def logged(stored, **changes):
+            lines = []
+            with mock.patch.dict("muse_tmr.presets._NAMED_GATE_THRESHOLDS", {"boas_v1": stored}):
+                ext.run_external_validation(replace(config, **changes), log=lines.append)
+            return [line for line in lines if line.startswith("boas_v1: ")]
+
+        # The fit step prints its own pair as boas_v1; on the pinned splits the report scores another.
+        self.assertEqual(
+            logged(GateThresholdSet(0.3, 0.2, sha)),
+            ["boas_v1: the report uses the pair presets.py holds for these splits, enter 0.3 exit 0.2, "
+             f"not the one in fit.json, {fitted}"],
+        )
+        metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+        self.assertEqual(metrics["gate_thresholds"]["boas_v1"], {"enter": 0.3, "exit": 0.2, "source": "presets.py"})
+        self.assertEqual(logged(GateThresholdSet(fit["enter"], fit["exit"], sha)), [])
+        # On other splits it is fit.json's, whether this run or an earlier one fitted it.
+        elsewhere = [f"boas_v1: presets.py holds it for the splits abc; on these ({sha[:12]}) the report uses the "
+                     f"pair in fit.json, {fitted}"]
+        self.assertEqual(logged(GateThresholdSet(0.3, 0.2, "abc")), elsewhere)
+        self.assertEqual(logged(GateThresholdSet(0.3, 0.2, "abc"), nights=(self.report_night,)), elsewhere)
+
     def test_the_cached_night_holds_no_eeg_and_no_clock_time(self):
         epochs = (self.out / "nights" / self.report_night / "epochs.csv").read_text(encoding="utf-8")
         header = epochs.splitlines()[0].split(",")

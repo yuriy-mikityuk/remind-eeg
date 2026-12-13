@@ -1156,13 +1156,23 @@ def _report(config, output_dir: Path, report_nights, by_id, fit, splits, splits_
     if overlap:
         raise SplitOverlapError(f"report nights of participants the fit used: pid {', '.join(overlap)}")
     pairs = {name: resolve_named_pair(name, fit, splits_sha) for name in config.gate_thresholds}
+    # presets.py and fit.json can hold different pairs under one name, and the fit step
+    # prints only its own, so the log says which one the report scores.
     for name, pair in pairs.items():
         stored = named_gate_thresholds(name) if name != P21 else None
-        if stored is not None and pair["source"] == FIT_FILENAME:
+        if stored is None:
+            continue
+        used = f"enter {pair['enter']:g} exit {pair['exit']:g}"
+        fitted = (fit or {}).get("gate_thresholds", {}).get(name)
+        if pair["source"] == FIT_FILENAME:
             log(
                 f"{name}: presets.py holds it for the splits {stored.splits_sha256[:12]}; on these "
-                f"({splits_sha[:12]}) the report uses the pair this run's fit step chose, enter {pair['enter']:g} "
-                f"exit {pair['exit']:g} ({FIT_FILENAME})"
+                f"({splits_sha[:12]}) the report uses the pair in {FIT_FILENAME}, {used}"
+            )
+        elif fitted and (fitted["enter"], fitted["exit"]) != (pair["enter"], pair["exit"]):
+            log(
+                f"{name}: the report uses the pair presets.py holds for these splits, {used}, not the one in "
+                f"{FIT_FILENAME}, enter {fitted['enter']:g} exit {fitted['exit']:g}"
             )
     model = None
     model_sha = None
