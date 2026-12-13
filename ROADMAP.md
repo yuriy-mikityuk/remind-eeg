@@ -1,6 +1,6 @@
 # Roadmap
 
-Dated 2026-10-28. Each item's issue has its live state; this page sums them up and is updated by hand.
+Dated 2026-12-13. Each item's issue has its live state; this page sums them up and is updated by hand.
 
 ## Where REMind stands
 
@@ -8,7 +8,7 @@ REMind is n = 1 research software, not a medical device, with one maintainer. Wh
 
 - Every accuracy figure for a Muse night comes from one EEG-only night, scored against GSSC, an automated stager used as a proxy, not PSG. The `p21` gate thresholds were tuned on that night and reported on it, so they are not a held-out result. Against PSG the detector has only been run on another headband, in the open BOAS dataset, where it is weak ([`docs/validation_external.md`](docs/validation_external.md)).
 - No night with sleep-time audio has been run. Pilots 4 and 5 exist as tooling only.
-- The heuristic REM detector is effectively one feature, `low_delta_power`. The count of eye-movement deflections meant to replace the saturated eye-movement proxy is computed at weight 0 and has only been checked on synthetic input. [#116](https://github.com/yuriy-mikityuk/remind-eeg/issues/116), open, reweights the detector and re-grids the `p21` thresholds once there are REM-bearing nights to fit them on.
+- The heuristic REM detector is effectively one feature, `low_delta_power`. The count of eye-movement deflections meant to replace the saturated eye-movement proxy is computed at weight 0. Besides synthetic input it has only been checked on the BOAS headband, where its score has an AUC of 0.637 against the PSG consensus. [#116](https://github.com/yuriy-mikityuk/remind-eeg/issues/116), open, reweights the detector and re-grids the `p21` thresholds once there are REM-bearing nights to fit them on.
 - How long after REM onset the first cue comes is measured on synthetic input only. [#167](https://github.com/yuriy-mikityuk/remind-eeg/issues/167) was closed by [#242](https://github.com/yuriy-mikityuk/remind-eeg/pull/242) on 2026-10-23, once the gate counted real time at any stride; no real night has measured it.
 - REMind is not on PyPI and has no DOI yet; both wait on the maintainer ([#232](https://github.com/yuriy-mikityuk/remind-eeg/issues/232)).
 
@@ -18,7 +18,7 @@ The figures and their sources are in the README's [project status](README.md#pro
 
 The research of October 2026 ([`docs/research/2026-10-uniqueness/`](docs/research/2026-10-uniqueness/report.md)) ended in ten initiatives, filed as sub-issues of [EPIC #1](https://github.com/yuriy-mikityuk/remind-eeg/issues/1).
 
-| Initiative | State on 2026-10-28 |
+| Initiative | State on 2026-12-13 |
 |---|---|
 | 1. Replace the saturated eye-movement proxy, refit the detector, publish the first-cue latency ([#225](https://github.com/yuriy-mikityuk/remind-eeg/issues/225)) | 1a, 1b and 1c merged ([#239](https://github.com/yuriy-mikityuk/remind-eeg/pull/239), [#241](https://github.com/yuriy-mikityuk/remind-eeg/pull/241), [#242](https://github.com/yuriy-mikityuk/remind-eeg/pull/242)). The refit, 1d, waits for two or more REM-bearing `p21` nights. |
 | 2. Validate the detector and the gate against PSG consensus on the open BOAS dataset ([#226](https://github.com/yuriy-mikityuk/remind-eeg/issues/226)) | The harness in [#268](https://github.com/yuriy-mikityuk/remind-eeg/pull/268), then the run over all 128 nights: its splits, its pooled metrics and the opt-in `boas_v1` pair are committed, and the results are in [`docs/validation_external.md`](docs/validation_external.md). |
@@ -31,7 +31,7 @@ The research of October 2026 ([`docs/research/2026-10-uniqueness/`](docs/researc
 | 9. Synthetic night corpus and a demo without a headband ([#233](https://github.com/yuriy-mikityuk/remind-eeg/issues/233)) | Done ([#243](https://github.com/yuriy-mikityuk/remind-eeg/pull/243), [#245](https://github.com/yuriy-mikityuk/remind-eeg/pull/245)). |
 | 10. Optics heart rate against a Polar H10 ECG ([#234](https://github.com/yuriy-mikityuk/remind-eeg/issues/234)) | 10a, 10b and 10c merged ([#238](https://github.com/yuriy-mikityuk/remind-eeg/pull/238), [#252](https://github.com/yuriy-mikityuk/remind-eeg/pull/252), [#254](https://github.com/yuriy-mikityuk/remind-eeg/pull/254)). Paired sessions wait on the maintainer. |
 
-The open ones come in this order: 3, 7, 4, 6, 2. [EPIC #1](https://github.com/yuriy-mikityuk/remind-eeg/issues/1) has the dependencies between them.
+Every initiative but the refit 1d has its code merged; what keeps an issue open now waits on the maintainer. [EPIC #1](https://github.com/yuriy-mikityuk/remind-eeg/issues/1) has the dependencies between them.
 
 ## Waiting on the maintainer
 
@@ -44,7 +44,7 @@ These need the maintainer's own nights, hardware or accounts:
 - paired Muse and H10 sessions in three postures, and a `p1034` night with the H10 ([#234](https://github.com/yuriy-mikityuk/remind-eeg/issues/234))
 - a first sealed series of cue, sham and no-cue nights with the Pilot 5 setup, and if possible a second person to code one blind packet ([#228](https://github.com/yuriy-mikityuk/remind-eeg/issues/228))
 
-One ask stands for anyone with a sleep lab: a night of the Muse S Athena next to PSG would give REMind its first reference that is not an automated stager.
+One ask stands for anyone with a sleep lab: a night of the Muse S Athena next to PSG would give REMind its first PSG reference on a Muse night.
 
 ## Not planned
 
