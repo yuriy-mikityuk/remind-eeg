@@ -72,8 +72,8 @@ PARAMETER_FIDELITY_IS_NOT_RESULT_FIDELITY = {
         "with a paper's parameters, not that anything the paper measured happened."
     ),
     "no_psg_verified_rem": (
-        "A REM period here is a gate-open run of REMind's detector on forehead EEG; no PSG scored it, and "
-        "the detector has only been checked against an automated stager."
+        "A REM period here is a gate-open run of REMind's detector on forehead EEG; no PSG scored it, and on "
+        "a Muse night the detector has only been checked against an automated stager."
     ),
     "no_eog": "No EOG: no eye signal, lucid or not, is detected or verified.",
     "gain_not_db_spl": (
