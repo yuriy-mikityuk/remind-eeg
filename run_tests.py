@@ -90,13 +90,27 @@ def run_fast_tests():
         'tests.test_boas_dataset',
         'tests.test_external_labels',
         'tests.test_packaging',
+        'tests.test_app_auto_update',
+        'tests.test_app_morning',
+        'tests.test_artifact_detection',
+        'tests.test_athena_protocol',
+        'tests.test_brainflow_source',
+        'tests.test_check_wheel',
+        'tests.test_minimal',
+        'tests.test_presets',
+        'tests.test_randomization',
+        'tests.test_report_style',
+        'tests.test_ring_buffer',
+        'tests.test_source_diagnostics',
+        'tests.test_sources',
+        # Left out on purpose:
+        # tests.test_integration has its own flag, --integration
+        # tests.test_ppg_fnirs is covered here by tests.test_ppg_fnirs_fast
     ]
     
     for module in fast_modules:
-        try:
-            suite.addTests(loader.loadTestsFromName(module))
-        except:
-            print(f"Warning: Could not load {module}")
+        # A module that cannot be imported becomes a failing test, so it fails the run.
+        suite.addTests(loader.loadTestsFromName(module))
     
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
